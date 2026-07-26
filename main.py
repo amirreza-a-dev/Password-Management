@@ -1,6 +1,8 @@
 import os
+import sys
 import json
 from pathlib import Path
+from getpass import getpass
 
 data = None
 VAULT_PATH = Path(__file__).parent / "vault.json"
@@ -9,22 +11,49 @@ def clear():
     os.system("cls" if os.name=="nt" else "clear")
 
 def dump_data():
-    with open(VAULT_PATH, "w", encoding="utf-8",) as f:
+    with open(VAULT_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4, ensure_ascii=False)
 
 def load_data():
-    with open(VAULT_PATH, "r", encoding="utf-8") as f:
-        global data
-        data = json.load(f)
+    global data
+    try:
+        with open(VAULT_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except json.JSONDecodeError:
+        print("Error: vault.json is corrupted or contains invalid JSON.")
+        while True:
+            x = input("Create a new empty vault? [Y/n] ")
+            if x.lower() == "y":
+                new_file()
+                print("------------------\nVault recreated successfully.\n------------------")
+                pause()
+                break
+            elif x.lower() == "n":
+                print("------------------\nYou can modify vault.json manually.\n------------------")
+                pause()
+                break
+            else:
+                print("------------------\nInvalid input.\nTry again.\n------------------")
+                pause()
+        sys.exit()
+
+def new_file():
+    global data
+    data = []
+    with open(VAULT_PATH, "w", encoding="utf-8") as f:
+        json.dump(data, f)
 
 def pause():
     input("Press Enter to continue...")
     clear()
 
+def get_info():
+    website = input("Website / Application: ")
+    username = input("Username: ")
+    return website, username
 
 if not VAULT_PATH.exists():
-    with open(VAULT_PATH, "w", encoding="utf-8",) as f:
-        json.dump([], f)
+    new_file()
 load_data()
 
 def main():
@@ -40,9 +69,8 @@ def main():
         choice = input("Enter your choice: ")
         clear()
         if choice=="1":
-            website = input("Website / Application: ")
-            username = input("Username: ")
-            password = input("Password: ")
+            website, username = get_info()
+            password = getpass("Password: ")
             d = {
                 "website" : website,
                 "username" : username,
@@ -55,8 +83,7 @@ def main():
             pause()
 
         elif choice=="2":
-            website = input("Website / Application: ")
-            username = input("Username: ")
+            website, username = get_info()
             for item in data:
                 if item["website"] == website and item["username"] == username:
                     clear()
@@ -68,8 +95,7 @@ def main():
             pause()
 
         elif choice=="3":
-            website = input("Website / Application: ")
-            username = input("Username: ")
+            website, username = get_info()
             for item in data:
                 if item["website"] == website and item["username"] == username:
                     data.remove(item)
@@ -83,23 +109,27 @@ def main():
             pause()
 
         elif choice=="4":
-            website = input("Website / Application: ")
-            username = input("Username: ")
-            password = input("Current Password: ")
+            website, username = get_info()
             for item in data:
-                if item["website"] == website and item["username"] == username and item["password"] == password:
-                    clear()
-                    new_password = input("New Password: ")
-                    confirm_password = input("Confirm New Password: ")
-                    if new_password == confirm_password:
-                        item["password"] = new_password
-                        dump_data()
+                if item["website"] == website and item["username"] == username:
+                    password = getpass("Current Password: ")
+                    if item["password"] == password:
                         clear()
-                        print("------------------\nPassword updated successfully.\n------------------")
-                        break
+                        new_password = getpass("New Password: ")
+                        confirm_password = getpass("Confirm New Password: ")
+                        if new_password == confirm_password:
+                            item["password"] = new_password
+                            dump_data()
+                            clear()
+                            print("------------------\nPassword updated successfully.\n------------------")
+                            break
+                        else:
+                            clear()
+                            print("------------------\nNew passwords do not match.\nTry again.\n------------------")
+                            break
                     else:
                         clear()
-                        print("------------------\nNew passwords do not match.\nTry again.\n------------------")
+                        print("------------------\nCurrent password is incorrect.\n------------------")
                         break
             else: 
                 clear()
