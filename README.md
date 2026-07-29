@@ -15,7 +15,7 @@ This project is a command-line password manager built to improve my Python skill
 - [x] Update passwords
 - [ ] Master password authentication
 - [ ] Password generator
-- [ ] Encrypted password vault
+- [x] Encrypted password vault
 
 ## Technologies
 

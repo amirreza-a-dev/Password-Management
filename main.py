@@ -3,9 +3,11 @@ import sys
 import json
 from pathlib import Path
 from getpass import getpass
+from cryptography.fernet import Fernet
 
 data = None
 VAULT_PATH = Path(__file__).parent / "vault.json"
+KEY_PATH = Path(__file__).parent / "key.key"
 
 def clear():
     os.system("cls" if os.name=="nt" else "clear")
@@ -52,9 +54,23 @@ def get_info():
     username = input("Username: ")
     return website, username
 
+def generate_key():
+    key = Fernet.generate_key()
+    with open(KEY_PATH, "wb") as f:
+        f.write(key)
+
+def use_key():
+    if not KEY_PATH.exists():
+        generate_key()
+    with open(KEY_PATH, "rb") as f:
+        return f.read()
+
 if not VAULT_PATH.exists():
     new_file()
 load_data()
+
+key = use_key()
+pk = Fernet(key)
 
 def main():
     while True:
@@ -71,12 +87,13 @@ def main():
         if choice=="1":
             website, username = get_info()
             password = getpass("Password: ")
-            d = {
+            token = pk.encrypt(password.encode("utf-8"))
+            record = {
                 "website" : website,
                 "username" : username,
-                "password" : password
+                "password" : token.decode("utf-8")
             }
-            data.append(d)
+            data.append(record)
             dump_data()
             clear()
             print("------------------\nPassword saved successfully.\n------------------")
@@ -87,7 +104,7 @@ def main():
             for item in data:
                 if item["website"] == website and item["username"] == username:
                     clear()
-                    print(f'------------------\nYour password is: {item["password"]}\n------------------')
+                    print(f'------------------\nYour password is: {pk.decrypt(item["password"].encode("utf-8")).decode("utf-8")}\n------------------')
                     break
             else:
                 clear()
@@ -113,12 +130,14 @@ def main():
             for item in data:
                 if item["website"] == website and item["username"] == username:
                     password = getpass("Current Password: ")
-                    if item["password"] == password:
+                    readable_password = pk.decrypt(item["password"]).decode("utf-8")
+                    if readable_password == password:
                         clear()
                         new_password = getpass("New Password: ")
                         confirm_password = getpass("Confirm New Password: ")
                         if new_password == confirm_password:
-                            item["password"] = new_password
+                            token = pk.encrypt(new_password.encode("utf-8"))
+                            item["password"] = token.decode("utf-8")
                             dump_data()
                             clear()
                             print("------------------\nPassword updated successfully.\n------------------")
