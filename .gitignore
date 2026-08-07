@@ -3,7 +3,5 @@ __pycache__/
 *.py[cod]
 
 # Project data (will be created later)
-vault.json
 vault.enc
 auth.json
-key.key

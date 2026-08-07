@@ -4,7 +4,7 @@ A simple terminal-based password manager written in Python.
 
 ## Description
 
-This project is a command-line password manager built to improve my Python skills while learning file handling, JSON, authentication, and encryption.
+This project is a command-line password manager built to improve my Python skills while learning file handling, JSON, password-based key derivation, and encryption.
 
 ## Features
 
@@ -13,14 +13,16 @@ This project is a command-line password manager built to improve my Python skill
 - [x] Search passwords
 - [x] Delete passwords
 - [x] Update passwords
-- [ ] Master password authentication
-- [ ] Password generator
 - [x] Encrypted password vault
+- [x] Master password authentication
+- [ ] Password generator
 
 ## Technologies
 
 - Python
 - JSON
+- Cryptography (Fernet, PBKDF2HMAC)
+- Git
 
 ## Status
 
@@ -28,9 +30,7 @@ This project is a command-line password manager built to improve my Python skill
 
 ## Learning Goals
 
-- Practice file handling
-- Work with JSON files
-- Learn authentication
-- Learn encryption basics
+- Implement password-based key derivation
+- Understand symmetric encryption
 - Improve project structure
 - Use Git and GitHub effectively
