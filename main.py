@@ -1,8 +1,4 @@
-import os
-import sys
-import json
 from getpass import getpass
-from cryptography.fernet import Fernet, InvalidToken
 import vault, ui, key, config
 
 def main():
