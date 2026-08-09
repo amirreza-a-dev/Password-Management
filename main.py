@@ -1,4 +1,5 @@
 from getpass import getpass
+import os, sys
 import vault, ui, key, config
 
 def main():
@@ -130,8 +131,37 @@ def main():
             ui.pause()
 
 if __name__ == "__main__":
-    pk = key.get_key()
-    if not config.VAULT_PATH.exists():
+    if not config.AUTH_PATH.exists():
+        if config.VAULT_PATH.exists():
+            while True:
+                print("""------------------
+    Error: auth.json is missing.
+
+    The existing vault cannot be recovered without the original auth.json.
+
+
+    [R] Remove existing vault and create a new one
+    [E] Exit
+------------------""")
+                x = input(">> ").lower()
+                if x == "r":
+                    ui.clear()
+                    os.remove(config.VAULT_PATH)
+                    print("------------------\nVault.enc removed successfully.\n------------------")
+                    ui.exit()
+                elif x == "e":
+                    ui.clear()
+                    sys.exit()
+                else:
+                    ui.clear()
+                    print("------------------\nInvalid input.\nTry again.\n------------------")
+                    ui.pause()
+        pk = key.get_key()
         vault.new_vault(pk)
+    else:
+        pk = key.get_key()
+
+        if not config.VAULT_PATH.exists():
+            vault.new_vault(pk)
     vault.load_data(pk)
     main()
