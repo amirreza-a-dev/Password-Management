@@ -1,6 +1,6 @@
 from getpass import getpass
 import os, sys
-import vault, ui, key, config
+import vault, ui, key, config, password_generator
 
 def main():
     ui.clear()
@@ -12,7 +12,8 @@ def main():
         print("     3. Delete Password")
         print("     4. Update Password")
         print("     5. View Saved Accounts")
-        print("     6. Exit")
+        print("     6. Generate Password")
+        print("     7. Exit")
         print("--------------=--------------")
 
         choice = input("Enter your choice: ")
@@ -124,6 +125,12 @@ def main():
             ui.pause()
 
         elif choice=="6":
+            password = password_generator.generate_password()
+            if password is not None:
+                print(f"------------------\nGenerated password: {password}\n------------------")
+                ui.pause()
+
+        elif choice=="7":
             break
 
         else:
@@ -131,6 +138,7 @@ def main():
             ui.pause()
 
 if __name__ == "__main__":
+    ui.clear()
     if not config.AUTH_PATH.exists():
         if config.VAULT_PATH.exists():
             while True:
@@ -147,7 +155,7 @@ if __name__ == "__main__":
                 if x == "r":
                     ui.clear()
                     os.remove(config.VAULT_PATH)
-                    print("------------------\nVault.enc removed successfully.\n------------------")
+                    print("------------------\nVault.enc removed successfully.\nNew vault created successfully.\nPlease restart the program to continue.\n------------------")
                     ui.exit()
                 elif x == "e":
                     ui.clear()

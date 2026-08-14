@@ -21,7 +21,7 @@ def master():
         ui.clear()
 
         if master_password != confirm_master_password:
-            print("Passwords do not match.")
+            print("------------------\nPasswords do not match.\nPlease restart the program and try again.\n------------------")
             sys.exit()
 
         salt = os.urandom(16)
@@ -40,7 +40,6 @@ def master():
             "salt": salt.hex(),
             "verification" : verification
         }
-
         with open(config.AUTH_PATH, "w", encoding="utf-8") as f:
             json.dump(record, f, indent=4, ensure_ascii=False)
 
@@ -71,7 +70,7 @@ def master():
         derived_key = kdf.derive(master_password.encode("utf-8"))
 
         if hashlib.sha256(derived_key).hexdigest() != verification:
-            print("Master password is wrong.")
+            print("------------------\nMaster password is incorrect.\nPlease restart the program and try again.\n------------------")
             sys.exit()
 
     return base64.urlsafe_b64encode(derived_key)
