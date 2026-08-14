@@ -148,14 +148,14 @@ if __name__ == "__main__":
     The existing vault cannot be recovered without the original auth.json.
 
 
-    [R] Remove existing vault and create a new one
+    [R] Remove existing vault and restart
     [E] Exit
 ------------------""")
                 x = input(">> ").lower()
                 if x == "r":
                     ui.clear()
                     os.remove(config.VAULT_PATH)
-                    print("------------------\nVault.enc removed successfully.\nNew vault created successfully.\nPlease restart the program to continue.\n------------------")
+                    print("------------------\nVault.enc removed successfully.\nPlease restart the program to create a new vault.\n------------------")
                     ui.exit()
                 elif x == "e":
                     ui.clear()
